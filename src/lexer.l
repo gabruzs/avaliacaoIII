@@ -16,11 +16,32 @@ static int token(int kind)
     line_has_token = true;
     return kind;
 }
+static char *read_string(void)
+{
+    char *text = allocate(yyleng - 1);
+    char *output = text;
+    for (int index = 1; index < yyleng - 1; ++index) {
+        char character = yytext[index];
+        if (character == '\\') {
+            character = yytext[++index];
+            switch (character) {
+            case 'n': character = '\n'; break;
+            case 'r': character = '\r'; break;
+            case 't': character = '\t'; break;
+            }
+        }
+        *output++ = character;
+    }
+    *output = '\0';
+    return text;
+}
 %}
 
 DIGIT       [0-9]
 NUMBER      ({DIGIT}+(\.{DIGIT}*)?|\.{DIGIT}+)([eE][+-]?{DIGIT}+)?
 IDENTIFIER  [a-zA-Z_][a-zA-Z_0-9]*
+
+STRING      \"([^\"\\\r\n\x00]|\\[\"\\nrt])*\"
 
 %%
 
@@ -31,8 +52,12 @@ IDENTIFIER  [a-zA-Z_][a-zA-Z_0-9]*
                      yylval.number = strtod(yytext, NULL);
                      return token(errno == ERANGE ? INVALID : NUMBER);
                  }
+"print"          { return token(PRINT); }
+"sqrt"           { return token(SQRT); }
+"pow"            { return token(POW); }
+{STRING}         { yylval.text = read_string(); return token(STRING); }
 {IDENTIFIER}     { yylval.text = copy_text(yytext); return token(IDENTIFIER); }
-[=+*/()-]        { return token(yytext[0]); }
+[=+*/(),-]        { return token(yytext[0]); }
 .                { return token(INVALID); }
 <<EOF>>          {
                      yylloc.first_line = yylloc.last_line = line_number;

@@ -3,6 +3,7 @@ BISON ?= bison
 FLEX ?= flex
 PYTHON ?= python3
 CPPFLAGS += -D_POSIX_C_SOURCE=200809L
+LDLIBS += -lm
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2
 
 BUILD := build

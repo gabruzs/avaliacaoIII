@@ -44,6 +44,40 @@ class LanguageTests(unittest.TestCase):
         self.assert_success("")
         self.assert_success("\n  \n")
 
+    def test_prints_mixed_arguments_and_updates(self):
+        self.assert_success(
+            'a = 9\nprint "Valor =", a, (a + 3) / 2, aprovado\n'
+            'a = a - 2\nprint a',
+            "Valor = 9 6 aprovado\n7\n",
+        )
+
+    def test_prints_literal_text_and_escapes(self):
+        self.assert_success(
+            r'print "Olá, \"mundo\"!", "", "a\tb", "x\\y"',
+            'Olá, "mundo"!  a\tb x\\y\n',
+        )
+
+    def test_print_handles_many_arguments(self):
+        arguments = [str(i) for i in range(20000)]
+        self.assert_success("print " + ",".join(arguments), " ".join(arguments) + "\n")
+
+    def test_print_does_not_emit_a_partial_line_on_error(self):
+        self.assert_failure('print "resultado", 1 / 0', "Linha 1: divisão por zero")
+        self.assert_failure('print 1,', "Linha 1:")
+        self.assert_failure('print "texto aberto', "Linha 1:")
+        self.assert_failure('print "valor", (ausente)', "variável 'ausente' não definida")
+
+    def test_math_functions_and_arithmetic(self):
+        self.assert_success(
+            'r = sqrt(2)\nprint pow(r, 2), sqrt(pow(3 + 1, 2)), 2 + 3 * 4, 8 / 2 / 2',
+            "2 4 14 2\n",
+        )
+
+    def test_math_function_errors(self):
+        self.assert_failure("print sqrt(-1)", "Linha 1: sqrt exige")
+        self.assert_failure("print pow(-1, .5)", "Linha 1: resultado numérico")
+        self.assert_failure("print pow(2)", "Linha 1:")
+
     def test_reads_program_from_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "programa.txt"
