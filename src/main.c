@@ -32,5 +32,10 @@ int main(int argc, char *argv[])
         fclose(input);
     }
 
+    if (fflush(stdout) == EOF || ferror(stdout)) {
+        fputs("Erro: falha ao gravar a saída.\n", stderr);
+        return EXIT_FAILURE;
+    }
+
     return result == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

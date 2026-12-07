@@ -57,6 +57,20 @@ class LanguageTests(unittest.TestCase):
             'Olá, "mundo"!  a\tb x\\y\n',
         )
 
+    @unittest.skipUnless(Path("/dev/full").exists(), "requer /dev/full")
+    def test_fails_when_stdout_cannot_be_written(self):
+        with open("/dev/full", "wb") as output:
+            result = subprocess.run(
+                [EXECUTABLE],
+                input='print "resultado"\n',
+                stdout=output,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=5,
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("falha ao gravar a saída", result.stderr)
+
     def test_print_handles_many_arguments(self):
         arguments = [str(i) for i in range(20000)]
         self.assert_success("print " + ",".join(arguments), " ".join(arguments) + "\n")
