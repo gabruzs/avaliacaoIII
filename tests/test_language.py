@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 import tempfile
@@ -136,13 +137,11 @@ class LanguageTests(unittest.TestCase):
         self.assert_failure("if 0\n2 + 2\n", "Linha 2:")
         self.assert_failure("if 1\nprint ok\nelse\nprint inválido", "Linha 3:", "ok\n")
 
-    def test_runs_the_full_example(self):
-        self.assert_success(
-            'a = 9\nb = 3\nc = 7\nparcial = a + b\nif parcial > c\nprint aprovado\n'
-            'total = 3\nif parcial > 5\ntotal = total + 1\nr = sqrt(2)\n'
-            'print "Raiz de 2 =", r\nprint pow(r, 2)\nprint total',
-            "aprovado\nRaiz de 2 = 1.4142135623731\n2\n4\n",
-        )
+    def test_readme_example_matches_the_documented_output(self):
+        readme_path = Path(__file__).resolve().parents[1] / "README.md"
+        example = readme_path.read_text(encoding="utf-8").split("## Exemplo\n", 1)[1]
+        source, expected = re.findall(r"```text\n(.*?)```", example, re.DOTALL)
+        self.assert_success(source, expected)
 
     def test_reads_program_from_file(self):
         with tempfile.TemporaryDirectory() as directory:
