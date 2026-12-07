@@ -31,6 +31,7 @@
 %token POW "pow"
 %token EOL "fim de linha"
 %token INVALID "token inválido"
+%token NUMBER_RANGE "número fora da faixa"
 
 %token EQUAL "=="
 %token NOT_EQUAL "!="

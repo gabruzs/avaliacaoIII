@@ -87,6 +87,11 @@ class LanguageTests(unittest.TestCase):
             "2 4 14 2\n",
         )
 
+    def test_numeric_literal_range(self):
+        self.assert_success("print 1e-310 / 1e-310, -1e-310 / 1e-310", "1 -1\n")
+        self.assert_failure("print 1e900", "número fora da faixa")
+        self.assert_failure("print 1e-900", "número fora da faixa")
+
     def test_math_function_errors(self):
         self.assert_failure("print sqrt(-1)", "Linha 1: sqrt exige")
         self.assert_failure("print pow(-1, .5)", "Linha 1: resultado numérico")

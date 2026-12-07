@@ -2,6 +2,7 @@
 
 %{
 #include <errno.h>
+#include <math.h>
 #include <stdlib.h>
 
 #include "parser.h"
@@ -50,7 +51,10 @@ STRING      \"([^\"\\\r\n\x00]|\\[\"\\nrt])*\"
 {NUMBER}         {
                      errno = 0;
                      yylval.number = strtod(yytext, NULL);
-                     return token(errno == ERANGE ? INVALID : NUMBER);
+                     if (!isfinite(yylval.number) || (errno == ERANGE && yylval.number == 0.0)) {
+                         return token(NUMBER_RANGE);
+                     }
+                     return token(NUMBER);
                  }
 "if"             { return token(IF); }
 "print"          { return token(PRINT); }
