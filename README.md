@@ -11,7 +11,7 @@ Flex 2.6 e Bison 3.8. A suíte de testes usa Python 3.
 
 ```sh
 make
-./build/linguagem programa.txt
+./build/linguagem examples/programa.txt
 ```
 
 Também é possível fornecer o programa pela entrada padrão.
@@ -48,21 +48,8 @@ de zero.
 
 ## Exemplo
 
-```text
-a = 9
-b = 3
-c = 7
-parcial = a + b
-if parcial > c
-    print aprovado
-total = 3
-if parcial > 5
-    total = total + 1
-r = sqrt(2)
-print "Raiz de 2 =", r
-print pow(r, 2)
-print "Total =", total
-```
+O programa [examples/programa.txt](examples/programa.txt) usa atribuições,
+condicionais e as funções `sqrt` e `pow`.
 
 Saída esperada
 

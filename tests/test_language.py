@@ -138,10 +138,20 @@ class LanguageTests(unittest.TestCase):
         self.assert_failure("if 1\nprint ok\nelse\nprint inválido", "Linha 3:", "ok\n")
 
     def test_readme_example_matches_the_documented_output(self):
-        readme_path = Path(__file__).resolve().parents[1] / "README.md"
-        example = readme_path.read_text(encoding="utf-8").split("## Exemplo\n", 1)[1]
-        source, expected = re.findall(r"```text\n(.*?)```", example, re.DOTALL)
-        self.assert_success(source, expected)
+        repository = Path(__file__).resolve().parents[1]
+        example_path = repository / "examples" / "programa.txt"
+        readme = (repository / "README.md").read_text(encoding="utf-8")
+        example = readme.split("## Exemplo\n", 1)[1]
+        expected = re.search(r"```text\n(.*?)```", example, re.DOTALL)
+        self.assertIsNotNone(expected)
+
+        result = subprocess.run(
+            [EXECUTABLE, example_path], text=True, capture_output=True, timeout=5
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, expected.group(1))
+        self.assertEqual(result.stderr, "")
+
 
     def test_reads_program_from_file(self):
         with tempfile.TemporaryDirectory() as directory:

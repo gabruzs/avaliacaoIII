@@ -1,0 +1,13 @@
+a = 9
+b = 3
+c = 7
+parcial = a + b
+if parcial > c
+    print aprovado
+total = 3
+if parcial > 5
+    total = total + 1
+r = sqrt(2)
+print "Raiz de 2 =", r
+print pow(r, 2)
+print "Total =", total
