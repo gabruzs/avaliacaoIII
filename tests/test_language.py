@@ -78,6 +78,47 @@ class LanguageTests(unittest.TestCase):
         self.assert_failure("print pow(-1, .5)", "Linha 1: resultado numérico")
         self.assert_failure("print pow(2)", "Linha 1:")
 
+    def test_if_executes_only_the_following_statement(self):
+        self.assert_success(
+            "a = 2\nif a > 1\na = a + 3\nif (a == 5)\nprint a\n"
+            "if a < 0\nprint bloqueado\nprint mais_um",
+            "5\nmais_um\n",
+        )
+
+    def test_if_skips_evaluation_when_false(self):
+        self.assert_success(
+            "a = 2\nif 0\na = ausente + 1\nif 1 > 2\nprint sqrt(-1), 1 / 0\nprint a",
+            "2\n",
+        )
+
+    def test_if_supports_comparisons_and_numeric_conditions(self):
+        for condition in ("2 == 2", "2 != 1", "1 < 2", "2 <= 2", "2 > 1", "2 >= 2", "-2"):
+            with self.subTest(condition=condition):
+                self.assert_success(f"if {condition}\nprint passou", "passou\n")
+
+        for condition in ("2 == 1", "2 != 2", "2 < 1", "2 <= 1", "1 > 2", "1 >= 2", "0"):
+            with self.subTest(condition=condition):
+                self.assert_success(f"if {condition}\nprint bloqueado")
+
+    def test_if_reports_errors_in_condition_and_active_statement(self):
+        self.assert_failure("if ausente > 0\nprint bloqueado", "Linha 1: variável 'ausente'")
+        self.assert_failure("if 1\nprint 1 / 0", "Linha 2: divisão por zero")
+
+    def test_if_requires_one_valid_assignment_or_print(self):
+        self.assert_failure("if 1\n", "Linha 2:")
+        self.assert_failure("if 1\nif 1\nprint inválido", "Linha 2:")
+        self.assert_failure("if 0\nprint 2 +\n", "Linha 2:")
+        self.assert_failure("if 0\n2 + 2\n", "Linha 2:")
+        self.assert_failure("if 1\nprint ok\nelse\nprint inválido", "Linha 3:", "ok\n")
+
+    def test_runs_the_full_example(self):
+        self.assert_success(
+            'a = 9\nb = 3\nc = 7\nparcial = a + b\nif parcial > c\nprint aprovado\n'
+            'total = 3\nif parcial > 5\ntotal = total + 1\nr = sqrt(2)\n'
+            'print "Raiz de 2 =", r\nprint pow(r, 2)\nprint total',
+            "aprovado\nRaiz de 2 = 1.4142135623731\n2\n4\n",
+        )
+
     def test_reads_program_from_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "programa.txt"

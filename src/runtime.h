@@ -26,7 +26,13 @@ typedef enum {
     OP_NEGATE,
     OP_GROUP,
     OP_SQRT,
-    OP_POW
+    OP_POW,
+    OP_EQUAL,
+    OP_NOT_EQUAL,
+    OP_LESS,
+    OP_LESS_EQUAL,
+    OP_GREATER,
+    OP_GREATER_EQUAL
 } Operation;
 
 void *allocate(size_t size);
@@ -41,6 +47,7 @@ void expr_destroy(Expr *expr);
 PrintArgs print_args_append(PrintArgs args, Expr *expr);
 void print_args_destroy(PrintArgs args);
 
+bool runtime_check_condition(const Runtime *runtime, const Expr *condition, bool *execute);
 bool runtime_print(const Runtime *runtime, PrintArgs args);
 bool runtime_assign(Runtime *runtime, const char *name, const Expr *expr);
 void runtime_destroy(Runtime *runtime);

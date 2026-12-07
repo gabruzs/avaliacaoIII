@@ -52,12 +52,17 @@ STRING      \"([^\"\\\r\n\x00]|\\[\"\\nrt])*\"
                      yylval.number = strtod(yytext, NULL);
                      return token(errno == ERANGE ? INVALID : NUMBER);
                  }
+"if"             { return token(IF); }
 "print"          { return token(PRINT); }
 "sqrt"           { return token(SQRT); }
 "pow"            { return token(POW); }
 {STRING}         { yylval.text = read_string(); return token(STRING); }
 {IDENTIFIER}     { yylval.text = copy_text(yytext); return token(IDENTIFIER); }
-[=+*/(),-]        { return token(yytext[0]); }
+"=="             { return token(EQUAL); }
+"!="             { return token(NOT_EQUAL); }
+"<="             { return token(LESS_EQUAL); }
+">="             { return token(GREATER_EQUAL); }
+[=+*/(),<>-]        { return token(yytext[0]); }
 .                { return token(INVALID); }
 <<EOF>>          {
                      yylloc.first_line = yylloc.last_line = line_number;

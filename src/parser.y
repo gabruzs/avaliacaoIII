@@ -25,19 +25,26 @@
 %token <number> NUMBER "número"
 %token <text> IDENTIFIER "identificador"
 %token <text> STRING "texto"
+%token IF "if"
 %token PRINT "print"
 %token SQRT "sqrt"
 %token POW "pow"
 %token EOL "fim de linha"
 %token INVALID "token inválido"
 
-%type <expression> expression print_argument
+%token EQUAL "=="
+%token NOT_EQUAL "!="
+%token LESS_EQUAL "<="
+%token GREATER_EQUAL ">="
+
+%type <expression> expression print_argument optional_condition
 %type <arguments> print_arguments
 
 %destructor { free($$); } <text>
 %destructor { expr_destroy($$); } <expression>
 %destructor { print_args_destroy($$); } <arguments>
 
+%nonassoc EQUAL NOT_EQUAL '<' LESS_EQUAL '>' GREATER_EQUAL
 %left '+' '-'
 %left '*' '/'
 %precedence UNARY
@@ -51,31 +58,34 @@ program:
   ;
 
 statement:
-    assignment
-  | print
-  ;
-
-assignment:
-    IDENTIFIER '=' expression EOL
+    optional_condition IDENTIFIER '=' expression EOL
     {
-        bool success = runtime_assign(runtime, $1, $3);
-        free($1);
-        expr_destroy($3);
+        bool execute;
+        bool success = runtime_check_condition(runtime, $1, &execute)
+                    && (!execute || runtime_assign(runtime, $2, $4));
+        expr_destroy($1);
+        free($2);
+        expr_destroy($4);
+        if (!success) {
+            YYABORT;
+        }
+    }
+  | optional_condition PRINT print_arguments EOL
+    {
+        bool execute;
+        bool success = runtime_check_condition(runtime, $1, &execute)
+                    && (!execute || runtime_print(runtime, $3));
+        expr_destroy($1);
+        print_args_destroy($3);
         if (!success) {
             YYABORT;
         }
     }
   ;
 
-print:
-    PRINT print_arguments EOL
-    {
-        bool success = runtime_print(runtime, $2);
-        print_args_destroy($2);
-        if (!success) {
-            YYABORT;
-        }
-    }
+optional_condition:
+    %empty                 { $$ = NULL; }
+  | IF expression EOL      { $$ = $2; }
   ;
 
 print_arguments:
@@ -99,6 +109,13 @@ expression:
   | expression '-' expression        { $$ = expr_operation(OP_SUBTRACT, $1, $3, @2.first_line); }
   | expression '*' expression        { $$ = expr_operation(OP_MULTIPLY, $1, $3, @2.first_line); }
   | expression '/' expression        { $$ = expr_operation(OP_DIVIDE, $1, $3, @2.first_line); }
+  | expression EQUAL expression      { $$ = expr_operation(OP_EQUAL, $1, $3, @2.first_line); }
+  | expression NOT_EQUAL expression  { $$ = expr_operation(OP_NOT_EQUAL, $1, $3, @2.first_line); }
+  | expression '<' expression        { $$ = expr_operation(OP_LESS, $1, $3, @2.first_line); }
+  | expression LESS_EQUAL expression { $$ = expr_operation(OP_LESS_EQUAL, $1, $3, @2.first_line); }
+  | expression '>' expression        { $$ = expr_operation(OP_GREATER, $1, $3, @2.first_line); }
+  | expression GREATER_EQUAL expression
+                                      { $$ = expr_operation(OP_GREATER_EQUAL, $1, $3, @2.first_line); }
   | '+' expression %prec UNARY       { $$ = expr_operation(OP_POSITIVE, $2, NULL, @1.first_line); }
   | '-' expression %prec UNARY       { $$ = expr_operation(OP_NEGATE, $2, NULL, @1.first_line); }
   ;

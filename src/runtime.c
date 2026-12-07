@@ -184,6 +184,24 @@ static bool evaluate_operation(const Runtime *runtime, const Expr *expr, double 
     case OP_POW:
         *result = pow(left, right);
         break;
+    case OP_EQUAL:
+        *result = left == right;
+        break;
+    case OP_NOT_EQUAL:
+        *result = left != right;
+        break;
+    case OP_LESS:
+        *result = left < right;
+        break;
+    case OP_LESS_EQUAL:
+        *result = left <= right;
+        break;
+    case OP_GREATER:
+        *result = left > right;
+        break;
+    case OP_GREATER_EQUAL:
+        *result = left >= right;
+        break;
     }
 
     if (!isfinite(*result)) {
@@ -216,6 +234,16 @@ static bool evaluate(const Runtime *runtime, const Expr *expr, double *result)
         return evaluate_operation(runtime, expr, result);
     }
     return false;
+}
+
+bool runtime_check_condition(const Runtime *runtime, const Expr *condition, bool *execute)
+{
+    double value = 1;
+    if (condition && !evaluate(runtime, condition, &value)) {
+        return false;
+    }
+    *execute = value != 0;
+    return true;
 }
 
 static bool evaluate_print_argument(const Runtime *runtime, PrintArgument *argument)
