@@ -30,7 +30,8 @@
 %token SQRT "sqrt"
 %token POW "pow"
 %token EOL "fim de linha"
-%token INVALID "token inválido"
+%token INVALID_CHARACTER "caractere inválido"
+%token INVALID_STRING "texto inválido (aspas ou escape)"
 %token NUMBER_RANGE "número fora da faixa"
 
 %token EQUAL "=="

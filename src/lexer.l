@@ -17,6 +17,7 @@ static int token(int kind)
     line_has_token = true;
     return kind;
 }
+
 static char *read_string(void)
 {
     char *text = allocate(yyleng - 1);
@@ -43,6 +44,7 @@ NUMBER      ({DIGIT}+(\.{DIGIT}*)?|\.{DIGIT}+)([eE][+-]?{DIGIT}+)?
 IDENTIFIER  [a-zA-Z_][a-zA-Z_0-9]*
 
 STRING      \"([^\"\\\r\n\x00]|\\[\"\\nrt])*\"
+BAD_STRING  \"([^\"\\\r\n\x00]|\\[^\r\n\x00])*\\?\"?
 
 %%
 
@@ -61,13 +63,14 @@ STRING      \"([^\"\\\r\n\x00]|\\[\"\\nrt])*\"
 "sqrt"           { return token(SQRT); }
 "pow"            { return token(POW); }
 {STRING}         { yylval.text = read_string(); return token(STRING); }
+{BAD_STRING}     { return token(INVALID_STRING); }
 {IDENTIFIER}     { yylval.text = copy_text(yytext); return token(IDENTIFIER); }
 "=="             { return token(EQUAL); }
 "!="             { return token(NOT_EQUAL); }
 "<="             { return token(LESS_EQUAL); }
 ">="             { return token(GREATER_EQUAL); }
-[=+*/(),<>-]        { return token(yytext[0]); }
-.                { return token(INVALID); }
+[=+*/(),<>-]     { return token(yytext[0]); }
+.                { return token(INVALID_CHARACTER); }
 <<EOF>>          {
                      yylloc.first_line = yylloc.last_line = line_number;
                      if (line_has_token) {

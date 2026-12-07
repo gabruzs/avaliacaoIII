@@ -81,6 +81,12 @@ class LanguageTests(unittest.TestCase):
         self.assert_failure('print "texto aberto', "Linha 1:")
         self.assert_failure('print "valor", (ausente)', "variável 'ausente' não definida")
 
+    def test_lexical_errors_identify_the_invalid_token(self):
+        self.assert_failure("a = 1\nprint @", "caractere inválido")
+        for malformed in ('"aberto', r'"escape \q"', '"a\\'):
+            with self.subTest(malformed=malformed):
+                self.assert_failure("a = 1\nprint " + malformed, "texto inválido")
+
     def test_math_functions_and_arithmetic(self):
         self.assert_success(
             'r = sqrt(2)\nprint pow(r, 2), sqrt(pow(3 + 1, 2)), 2 + 3 * 4, 8 / 2 / 2',
