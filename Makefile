@@ -2,8 +2,6 @@ CC ?= cc
 BISON ?= bison
 FLEX ?= flex
 PYTHON ?= python3
-CPPFLAGS += -D_POSIX_C_SOURCE=200809L
-LDLIBS += -lm
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2
 
 BUILD := build
@@ -23,7 +21,7 @@ $(BUILD)/lexer.c: src/lexer.l $(BUILD)/parser.h | $(BUILD)
 	$(FLEX) --outfile=$@ $<
 
 $(TARGET): src/main.c src/runtime.c src/runtime.h $(BUILD)/parser.c $(BUILD)/lexer.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) -Isrc -I$(BUILD) $(LDFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
+	$(CC) $(CPPFLAGS) -D_POSIX_C_SOURCE=200809L $(CFLAGS) -Isrc -I$(BUILD) $(LDFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS) -lm
 
 test: $(TARGET)
 	$(PYTHON) tests/test_language.py $(TARGET)
