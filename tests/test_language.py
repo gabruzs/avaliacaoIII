@@ -21,7 +21,7 @@ class LanguageTests(unittest.TestCase):
 
     def assert_failure(self, source, message, output=""):
         result = self.run_program(source)
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn(message, result.stderr)
         self.assertEqual(result.stdout, output)
 
@@ -147,11 +147,29 @@ class LanguageTests(unittest.TestCase):
     def test_reads_program_from_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "programa.txt"
-            path.write_bytes(b"a = .5e1\r\nb = +(a + 2.)")
+            path.write_bytes(b"a = .5e1\r\nb = +(a + 2.)\rprint b")
             result = subprocess.run(
                 [EXECUTABLE, path], text=True, capture_output=True, timeout=5
             )
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "7\n")
+
+    def test_rejects_multiple_input_files(self):
+        result = subprocess.run(
+            [EXECUTABLE, "primeiro", "segundo"], text=True, capture_output=True, timeout=5
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Uso:", result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_reports_missing_input_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ausente.txt"
+            result = subprocess.run(
+                [EXECUTABLE, path], text=True, capture_output=True, timeout=5
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(str(path), result.stderr)
         self.assertEqual(result.stdout, "")
 
 
